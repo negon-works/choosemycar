@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Choose My Car{% endblock %}
+{% block body_class %}user-dashboard{% endblock %}
+
+{% block content %}
+{% if result %}
+    <section class="results-layout">
+        <div class="results-main">
+            <section class="panel result-highlight">
+                <div class="section-heading">
+                    <p class="eyebrow">Top Match</p>
+                    <h2>{{ result.recommended.car_name }}</h2>
+                </div>
+                <div class="detail-grid">
+                    <div><span>Brand</span><strong>{{ result.recommended.brand|capitalize }}</strong></div>
+                    <div><span>Country</span><strong>{{ result.recommended.country|upper }}</strong></div>
+                    <div><span>Price</span><strong>{{ result.recommended.price }}</strong></div>
+                    <div><span>Mileage</span><strong>{{ result.recommended.mileage }}</strong></div>
+                    <div><span>Service Cost</span><strong>{{ result.recommended.service_cost }}</strong></div>
+                    <div><span>Lifespan</span><strong>{{ result.recommended.life_span }}</strong></div>
+                </div>
+            </section>
+
+            {% if result.pie_chart_url %}
+                <section class="panel chart-panel">
+                    <div class="section-heading">
+                        <p class="eyebrow">Comparison</p>
+                        <h2>Region vs global criteria</h2>
+                    </div>
+                    <img src="data:image/png;base64,{{ result.pie_chart_url }}" alt="Recommendation charts">
+                </section>
+            {% endif %}
+
+            <section class="panel more-options-panel">
+                <div class="section-heading">
+                    <p class="eyebrow">Alternatives</p>
+                    <h2>More options</h2>
+                </div>
+
+                <div class="options-grid">
+                    {% if result.country_specific %}
+                        <div class="mini-card">
+                            <strong>Region Match</strong>
+                            <p>{{ result.country_specific.car_name }}</p>
+                        </div>
+                    {% endif %}
+
+                    {% if result.brand_specific %}
+                        <div class="mini-card">
+                            <strong>Brand Match</strong>
+                            <p>{{ result.brand_specific.car_name }}</p>
+                        </div>
+                    {% endif %}
+
+                    {% if result.similar_cars %}
+                        <div class="mini-card">
+                            <strong>Similar Cars</strong>
+                            <ul class="plain-list">
+                                {% for car in result.similar_cars %}
+                                    <li>{{ car.car_name }} - {{ car.country|upper }} - {{ car.price }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    <div class="mini-card">
+                        <strong>Try another search</strong>
+                        <p>Want a different result? Start a fresh recommendation with new preferences.</p>
+                        <div class="form-actions">
+                            <a class="button-link wide-action-button" href="{{ url_for('dashboard') }}">Generate Another</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <aside class="panel booking-panel">
+            <div class="section-heading">
+                <p class="eyebrow">Test Drive</p>
+                <h3>Book a test drive</h3>
+            </div>
+            <p class="muted-text">
+                Reserve a test drive for your recommended car and choose a time that works for you.
+            </p>
+            <div class="form-actions">
+                <a class="button-link wide-action-button" href="{{ url_for('new_booking', car_name=result.recommended.car_name) }}">
+                    Book a Test Drive
+                </a>
+            </div>
+        </aside>
+    </section>
+
+{% else %}
+    <section class="dashboard-hero framed-hero landing-hero">
+        <div class="page-intro hero-intro">
+            <h1>Find the best car for your needs</h1>
+            <p>Set your budget and generate your best match.</p>
+        </div>
+    </section>
+
+    <section class="form-panel hero-form-panel">
+        <form method="post" class="dashboard-form" data-loading="true">
+            <div class="field-card">
+                <label for="price">Max Price</label>
+                <input type="number" step="0.01" name="price" required>
+            </div>
+
+            <div class="field-card">
+                <label for="region">Region</label>
+                <select name="region" required>
+                    {% for country in country_options %}
+                        <option value="{{ country }}">{{ country|upper }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field-card">
+                <label for="mileage">Minimum Mileage</label>
+                <input type="number" step="0.01" name="mileage" required>
+            </div>
+
+            <div class="field-card">
+                <label for="lifespan">Minimum Lifespan</label>
+                <input type="number" step="0.01" name="lifespan" required>
+            </div>
+
+            <div class="field-card">
+                <label for="service_cost">Maximum Service Cost</label>
+                <input type="number" step="0.01" name="service_cost" required>
+            </div>
+
+            <div class="field-card">
+                <label for="brand">Preferred Brand</label>
+                <input type="text" name="brand" list="brand-options" placeholder="Optional">
+                <datalist id="brand-options">
+                    {% for brand in brand_options %}
+                        <option value="{{ brand }}">
+                    {% endfor %}
+                </datalist>
+            </div>
+
+            <div class="cta-wrap">
+                <button type="submit" class="hero-button">Generate Recommendation</button>
+            </div>
+        </form>
+    </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Book a Test Drive | Choose My Car{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+    <h1>Book a Test Drive</h1>
+    <p>Choose your date, time, and contact details to reserve your drive.</p>
+</section>
+
+<section class="panel auth-card booking-form-card">
+    <div class="auth-heading">
+        <p class="eyebrow">Selected Car</p>
+        <h2>{{ car_name }}</h2>
+    </div>
+
+    <form method="post" action="{{ url_for('new_booking') }}" class="stack-form">
+        <input type="hidden" name="car_name" value="{{ car_name }}">
+
+        <label for="preferred_date">Preferred Date</label>
+        <input type="date" name="preferred_date" required>
+
+        <label for="preferred_time_display">Preferred Time</label>
+        <input type="hidden" name="preferred_time" id="preferred_time" required>
+        <div class="time-display-row">
+            <input type="text" id="preferred_time_display" class="time-input" placeholder="Select time" readonly required>
+            <button type="button" class="time-picker-button" aria-label="Open time picker">
+                <span class="clock-icon" aria-hidden="true"></span>
+            </button>
+        </div>
+
+        <label for="phone">Phone Number</label>
+        <input type="text" name="phone" required>
+
+        <label for="location">Location</label>
+        <input type="text" name="location" required>
+
+        <label for="notes">Notes</label>
+        <input type="text" name="notes" placeholder="Optional">
+
+        <button type="submit">Request Test Drive</button>
+    </form>
+</section>
+
+<div class="time-modal" id="time-modal" aria-hidden="true">
+    <div class="time-modal-card" role="dialog" aria-modal="true" aria-labelledby="time-modal-title">
+        <div class="time-modal-header">
+            <p class="eyebrow" id="time-modal-title">Select Time</p>
+        </div>
+        <div class="time-wheel">
+            <div class="wheel-column" data-field="hour">
+                <button type="button" class="wheel-btn up">▲</button>
+                <div class="wheel-value" id="wheel-hour">07</div>
+                <button type="button" class="wheel-btn down">▼</button>
+            </div>
+            <div class="wheel-sep">:</div>
+            <div class="wheel-column" data-field="minute">
+                <button type="button" class="wheel-btn up">▲</button>
+                <div class="wheel-value" id="wheel-minute">00</div>
+                <button type="button" class="wheel-btn down">▼</button>
+            </div>
+            <div class="wheel-column compact" data-field="ampm">
+                <button type="button" class="wheel-btn up">▲</button>
+                <div class="wheel-value" id="wheel-ampm">AM</div>
+                <button type="button" class="wheel-btn down">▼</button>
+            </div>
+        </div>
+        <div class="time-modal-actions">
+            <button type="button" class="ghost-button" id="time-cancel">Cancel</button>
+            <button type="button" class="button-link" id="time-ok">OK</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const displayInput = document.getElementById("preferred_time_display");
+        const hiddenInput = document.getElementById("preferred_time");
+        const modal = document.getElementById("time-modal");
+        const openButton = document.querySelector(".time-picker-button");
+        const cancelBtn = document.getElementById("time-cancel");
+        const okBtn = document.getElementById("time-ok");
+
+        const hourEl = document.getElementById("wheel-hour");
+        const minuteEl = document.getElementById("wheel-minute");
+        const ampmEl = document.getElementById("wheel-ampm");
+
+        if (!displayInput || !hiddenInput || !modal || !openButton) return;
+
+        const hours = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0"));
+        const minutes = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
+        const ampm = ["AM", "PM"];
+
+        const state = { hour: 7, minute: 0, ampm: "AM" };
+
+        function updateView() {
+            hourEl.textContent = String(state.hour).padStart(2, "0");
+            minuteEl.textContent = String(state.minute).padStart(2, "0");
+            ampmEl.textContent = state.ampm;
+        }
+
+        function updateInputs() {
+            const display = `${String(state.hour).padStart(2, "0")}:${String(state.minute).padStart(2, "0")} ${state.ampm}`;
+            displayInput.value = display;
+            const hour24 = state.ampm === "PM" ? (state.hour % 12) + 12 : (state.hour % 12);
+            hiddenInput.value = `${String(hour24).padStart(2, "0")}:${String(state.minute).padStart(2, "0")}`;
+        }
+
+        function step(field, direction) {
+            if (field === "hour") {
+                state.hour = ((state.hour - 1 + (direction === "up" ? 1 : -1) + 12) % 12) + 1;
+            }
+            if (field === "minute") {
+                state.minute = (state.minute + (direction === "up" ? 1 : -1) + 60) % 60;
+            }
+            if (field === "ampm") {
+                state.ampm = state.ampm === "AM" ? "PM" : "AM";
+            }
+            updateView();
+            updateInputs();
+        }
+
+        modal.querySelectorAll(".wheel-column").forEach((col) => {
+            const field = col.dataset.field;
+            col.querySelector(".wheel-btn.up").addEventListener("click", () => step(field, "up"));
+            col.querySelector(".wheel-btn.down").addEventListener("click", () => step(field, "down"));
+            col.addEventListener("wheel", (e) => {
+                e.preventDefault();
+                step(field, e.deltaY < 0 ? "up" : "down");
+            });
+        });
+
+        function openModal() {
+            modal.classList.add("open");
+            modal.setAttribute("aria-hidden", "false");
+        }
+
+        function closeModal() {
+            modal.classList.remove("open");
+            modal.setAttribute("aria-hidden", "true");
+        }
+
+        openButton.addEventListener("click", openModal);
+        displayInput.addEventListener("click", openModal);
+        cancelBtn.addEventListener("click", closeModal);
+        okBtn.addEventListener("click", () => {
+            updateInputs();
+            closeModal();
+        });
+
+        updateView();
+        updateInputs();
+    })();
+</script>
+{% endblock %}

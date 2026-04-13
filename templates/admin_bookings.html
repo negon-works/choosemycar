@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Bookings | Choose My Car{% endblock %}
+
+{% block body_class %}admin-bookings-page{% endblock %}
+{% block content %}
+<section class="history-page-header">
+    <div>
+        <p class="eyebrow">Admin Panel</p>
+        <h1>Manage Bookings</h1>
+        <p>Review all test drive requests and update their status.</p>
+    </div>
+    <div class="booking-counts">
+        <span class="status-chip pending">Pending {{ counts.pending }}</span>
+        <span class="status-chip confirmed">Confirmed {{ counts.confirmed }}</span>
+        <span class="status-chip completed">Driven {{ counts.completed }}</span>
+        <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Go to Dashboard</a>
+    </div>
+</section>
+
+<section class="history-grid">
+    {% for booking in bookings %}
+        {% set display_status = 'Driven' if booking['status'] == 'completed' else booking['status']|capitalize %}
+        <article class="history-card booking-card">
+            <p class="eyebrow">{{ display_status }} Booking</p>
+            <h2>{{ booking["car_name"] }}</h2>
+            <div class="history-meta">
+                <span>User: {{ booking["username"] }}</span>
+                <span>Email: {{ booking["email"] }}</span>
+                <span>Date: {{ booking["preferred_date"] }}</span>
+                <span>Time: {{ booking["preferred_time"] }}</span>
+                <span>Location: {{ booking["location"] }}</span>
+                <span>Phone: {{ booking["phone"] }}</span>
+            </div>
+            <div class="booking-actions">
+                {% if booking['status'] == 'completed' %}
+                    <span class="status-chip completed closed-chip">Driven <span class="close-mark">x</span></span>
+                {% else %}
+                    <span class="status-chip {{ booking['status'] }}">{{ display_status }}</span>
+                    <form method="post" action="{{ url_for('update_booking_status', booking_id=booking['id']) }}">
+                        <input type="hidden" name="status" value="confirmed">
+                        <button type="submit" class="small-view-button">Confirm</button>
+                    </form>
+                    <form method="post" action="{{ url_for('update_booking_status', booking_id=booking['id']) }}">
+                        <input type="hidden" name="status" value="completed">
+                        <button type="submit" class="small-view-button">Driven</button>
+                    </form>
+                {% endif %}
+            </div>
+        </article>
+    {% else %}
+        <section class="panel">
+            <p class="empty-state">No bookings yet.</p>
+        </section>
+    {% endfor %}
+</section>
+{% endblock %}

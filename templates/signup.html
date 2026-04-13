@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up | Choose My Car{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+    <div class="auth-heading">
+        <p class="eyebrow">Create Account</p>
+        <h2>Start your personalized car journey</h2>
+        <p>Sign up to save your recommendation history and access the user dashboard.</p>
+    </div>
+
+    <form method="post" class="stack-form">
+        <label for="username">Username</label>
+        <input type="text" name="username" required>
+
+        <label for="email">Email</label>
+        <input type="email" name="email" required>
+
+        <label for="password">Password</label>
+        <input type="password" name="password" required>
+
+        <button type="submit">Create Account</button>
+    </form>
+
+    <div class="auth-footer">
+        <p>Already have an account? <a href="{{ url_for('login') }}">Login here</a></p>
+    </div>
+</section>
+{% endblock %}

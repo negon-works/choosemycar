@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Users | Choose My Car{% endblock %}
+
+{% block content %}
+<section class="history-page-header">
+    <div>
+        <p class="eyebrow">Admin Panel</p>
+        <h1>Users Registered</h1>
+        <p>See each user, their email, and how many recommendations they have requested.</p>
+    </div>
+    <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Go to Dashboard</a>
+</section>
+
+<section class="history-grid">
+    {% for user in users %}
+        <article class="history-card">
+            <form method="post" action="{{ url_for('delete_user', user_id=user['id']) }}" class="history-delete-form">
+                <button type="submit" class="icon-delete" aria-label="Delete user">x</button>
+            </form>
+            <p class="eyebrow">User</p>
+            <h2>{{ user["username"] }}</h2>
+            <div class="history-meta">
+                <span>Email: {{ user["email"] }}</span>
+                <span>Recommendations: {{ user["recommendation_count"] }}</span>
+                <span>Joined: {{ user["created_at"] }}</span>
+            </div>
+        </article>
+    {% else %}
+        <section class="panel">
+            <p class="empty-state">No registered users found.</p>
+        </section>
+    {% endfor %}
+</section>
+{% endblock %}

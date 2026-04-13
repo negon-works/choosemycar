@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Choose My Car{% endblock %}
+{% block body_class %}landing-page{% endblock %}
+
+{% block content %}
+<section class="landing-hero clean-hero">
+    <div class="landing-copy">
+        <p class="eyebrow">Choose My Car</p>
+        <h1>Pick the right car with confidence.</h1>
+        <p class="lead">
+            Compare budget, mileage, service cost, and lifespan in seconds.
+            Save the best options and book a test drive when you are ready.
+        </p>
+        <div class="form-actions">
+            <a class="button-link" href="{{ url_for('signup') }}">Get Started</a>
+            <a class="nav-link ghost-button" href="{{ url_for('login') }}">Login</a>
+        </div>
+    </div>
+</section>
+
+<section class="landing-section">
+    <div class="section-heading">
+        <p class="eyebrow">Why Choose</p>
+        <h2>Built for clarity, not noise.</h2>
+        <p>Every suggestion is based on real inputs, not marketing hype.</p>
+    </div>
+    <div class="landing-grid">
+        <div class="feature-card minimal">
+            <h3>Smart recommendations</h3>
+            <p>Filter by what actually matters: budget, mileage, service cost, and lifespan.</p>
+        </div>
+        <div class="feature-card minimal">
+            <h3>Decision-ready data</h3>
+            <p>See the best fit plus similar options, instantly ranked.</p>
+        </div>
+        <div class="feature-card minimal">
+            <h3>Book test drives</h3>
+            <p>Reserve a time and location without switching platforms.</p>
+        </div>
+    </div>
+</section>
+
+<section class="landing-section soft-divider">
+    <div class="section-heading">
+        <p class="eyebrow">How It Works</p>
+        <h2>Three steps to your next car.</h2>
+    </div>
+    <div class="landing-steps">
+        <div class="landing-step">
+            <span class="step-num">01</span>
+            <h3>Set priorities</h3>
+            <p>Choose budget limits, mileage, and service cost thresholds.</p>
+        </div>
+        <div class="landing-step">
+            <span class="step-num">02</span>
+            <h3>Get matched</h3>
+            <p>We score the database and surface the best match plus alternatives.</p>
+        </div>
+        <div class="landing-step">
+            <span class="step-num">03</span>
+            <h3>Book a drive</h3>
+            <p>Lock a time, place, and contact so you can drive before you decide.</p>
+        </div>
+    </div>
+</section>
+
+<section class="landing-section landing-cta">
+    <h2>Ready to choose your car?</h2>
+    <p>Start a recommendation in minutes and keep the shortlist clean.</p>
+    <div class="form-actions">
+        <a class="button-link" href="{{ url_for('signup') }}">Create an account</a>
+        <a class="nav-link ghost-button" href="{{ url_for('login') }}">Login</a>
+    </div>
+</section>
+{% endblock %}

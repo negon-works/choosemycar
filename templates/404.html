@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}404 | Choose My Car{% endblock %}
+{% block body_class %}plain-404-page{% endblock %}
+
+{% block content %}
+<section class="plain-404-wrap">
+    <div class="plain-404-copy">
+        <p class="plain-404-topline">Looks like you lost</p>
+        <div class="plain-404-text">
+            <span class="plain-404-code">404</span>
+            <span class="plain-404-label">not found</span>
+        </div>
+        <a class="plain-404-home" href="{{ url_for('home') }}">Go to Home</a>
+    </div>
+</section>
+{% endblock %}

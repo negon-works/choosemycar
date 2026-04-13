@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Cars | Choose My Car{% endblock %}
+
+{% block content %}
+<section class="history-page-header">
+    <div>
+        <p class="eyebrow">Admin Panel</p>
+        <h1>Cars Added</h1>
+        <p>Browse, edit, and remove the car records stored in the database.</p>
+    </div>
+    <div class="form-actions">
+        <a class="button-link" href="{{ url_for('add_car') }}">Add Car</a>
+        {% if cars %}
+            <form method="post" action="{{ url_for('clear_all_cars') }}">
+                <button type="submit" class="danger-button">Delete All</button>
+            </form>
+        {% endif %}
+        <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Go to Dashboard</a>
+    </div>
+</section>
+
+<section class="panel table-panel">
+    {% if cars %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Car</th>
+                        <th>Brand</th>
+                        <th>Country</th>
+                        <th>Price</th>
+                        <th>Mileage</th>
+                        <th>Service Cost</th>
+                        <th>Lifespan</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for car in cars %}
+                        <tr>
+                            <td>{{ car["car_name"] }}</td>
+                            <td>{{ car["brand"]|capitalize }}</td>
+                            <td>{{ car["country"]|upper }}</td>
+                            <td>{{ car["price"] }}</td>
+                            <td>{{ car["mileage"] }}</td>
+                            <td>{{ car["service_cost"] }}</td>
+                            <td>{{ car["life_span"] }}</td>
+                            <td class="table-actions">
+                                <a class="nav-link" href="{{ url_for('edit_car', car_id=car['id']) }}">Edit</a>
+                                <form method="post" action="{{ url_for('delete_car', car_id=car['id']) }}">
+                                    <button type="submit" class="danger-button">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination-bar">
+            <span>Page {{ page }} of {{ total_pages }}</span>
+            <div class="pagination-links">
+                {% if page > 1 %}
+                    <a class="page-link" href="{{ url_for('admin_cars_page', page=page-1) }}">Previous</a>
+                {% endif %}
+
+                {% for number in page_numbers %}
+                    {% if number %}
+                        <a class="page-link {% if number == page %}active{% endif %}" href="{{ url_for('admin_cars_page', page=number) }}">{{ number }}</a>
+                    {% else %}
+                        <span class="page-dots">...</span>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page < total_pages %}
+                    <a class="page-link" href="{{ url_for('admin_cars_page', page=page+1) }}">Next</a>
+                {% endif %}
+            </div>
+        </div>
+    {% else %}
+        <p class="empty-state">No cars available. Add one manually or import from CSV.</p>
+    {% endif %}
+</section>
+{% endblock %}

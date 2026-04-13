@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}{{ form_title }} | Choose My Car{% endblock %}
+
+{% block content %}
+<section class="panel wide-panel">
+    <div class="section-heading">
+        <p class="eyebrow">Admin Tools</p>
+        <h2>{{ form_title }}</h2>
+        <p>Fill the car information below. These records will appear in the admin panel and be used by the recommendation engine.</p>
+    </div>
+
+    <form method="post" class="stack-form two-column-form">
+        <label for="car_name">Car Name</label>
+        <input type="text" name="car_name" value="{{ car['car_name'] if car else '' }}" required>
+
+        <label for="price">Price</label>
+        <input type="number" step="0.01" name="price" value="{{ car['price'] if car else '' }}" required>
+
+        <label for="engine_capacity">Engine Capacity</label>
+        <input type="number" step="0.01" name="engine_capacity" value="{{ car['engine_capacity'] if car else '' }}">
+
+        <label for="cylinder">Cylinder</label>
+        <input type="number" step="0.01" name="cylinder" value="{{ car['cylinder'] if car else '' }}">
+
+        <label for="horse_power">Horse Power</label>
+        <input type="number" step="0.01" name="horse_power" value="{{ car['horse_power'] if car else '' }}">
+
+        <label for="top_speed">Top Speed</label>
+        <input type="number" step="0.01" name="top_speed" value="{{ car['top_speed'] if car else '' }}">
+
+        <label for="seats">Seats</label>
+        <input type="text" name="seats" value="{{ car['seats'] if car else '' }}">
+
+        <label for="brand">Brand</label>
+        <input type="text" name="brand" value="{{ car['brand'] if car else '' }}" required>
+
+        <label for="country">Country</label>
+        <input type="text" name="country" value="{{ car['country'] if car else '' }}" required>
+
+        <label for="mileage">Mileage</label>
+        <input type="number" step="0.01" name="mileage" value="{{ car['mileage'] if car else '' }}" required>
+
+        <label for="service_cost">Service Cost</label>
+        <input type="number" step="0.01" name="service_cost" value="{{ car['service_cost'] if car else '' }}" required>
+
+        <label for="life_span">Life Span</label>
+        <input type="number" step="0.01" name="life_span" value="{{ car['life_span'] if car else '' }}" required>
+
+        <label for="mileage_category">Mileage Category</label>
+        <input type="text" name="mileage_category" value="{{ car['mileage_category'] if car else '' }}">
+
+        <label for="service_cost_category">Service Cost Category</label>
+        <input type="text" name="service_cost_category" value="{{ car['service_cost_category'] if car else '' }}">
+
+        <label for="life_span_category">Life Span Category</label>
+        <input type="text" name="life_span_category" value="{{ car['life_span_category'] if car else '' }}">
+
+        <label for="price_category">Price Category</label>
+        <input type="text" name="price_category" value="{{ car['price_category'] if car else '' }}">
+
+        <div class="form-actions">
+            <button type="submit">{{ form_title }}</button>
+            <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Go to Dashboard</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

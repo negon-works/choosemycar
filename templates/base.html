@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Choose My Car{% endblock %}</title>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <div class="loading-overlay" id="loading-overlay" aria-hidden="true">
+        <div class="loading-glow"></div>
+        <div class="loading-card">
+            <img src="{{ url_for('static', filename='images/loading.gif') }}" alt="Loading" class="loading-gif">
+            <p class="loading-text">Loading...</p>
+        </div>
+    </div>
+
+    {% if not no_header %}
+    {% if current_user %}
+        <header class="site-header fixed-header">
+            <div class="page-shell header-inner">
+                <a href="{{ url_for('home') }}" class="brand-mark">Choose My Car</a>
+
+                <div class="header-actions">
+                    <span class="pill user-pill">{{ current_user["username"] }}</span>
+
+                    {% if current_user["role"] == "admin" %}
+                        <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Admin Panel</a>
+                        <form method="post" action="{{ url_for('logout') }}">
+                            <button type="submit" class="secondary-button">Logout</button>
+                        </form>
+                    {% else %}
+                        <details class="menu-dropdown">
+                            <summary class="menu-toggle" aria-label="Open menu">
+                                <span class="line line-top"></span>
+                                <span class="line line-middle"></span>
+                                <span class="line line-bottom"></span>
+                            </summary>
+                            <div class="menu-panel">
+                                <a href="{{ url_for('history_page') }}">History</a>
+                                <a href="{{ url_for('bookings_page') }}">Bookings</a>
+                                <form method="post" action="{{ url_for('logout') }}">
+                                    <button type="submit" class="menu-button">
+                                        <span class="logout-icon" aria-hidden="true"></span>
+                                        Logout
+                                    </button>
+                                </form>
+                            </div>
+                        </details>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+    {% else %}
+        {% if auth_page %}
+            <header class="page-shell auth-shell">
+                <a class="auth-logo" href="{{ url_for('home') }}">Choose My Car</a>
+            </header>
+        {% else %}
+            <header class="site-header fixed-header">
+                <div class="page-shell header-inner guest-header">
+                    <a href="{{ url_for('home') }}" class="brand-mark">Choose My Car</a>
+                    <div class="header-actions">
+                        <a class="nav-link ghost-button" href="{{ url_for('login') }}">Login</a>
+                        <a class="button-link" href="{{ url_for('signup') }}">Sign Up</a>
+                    </div>
+                </div>
+            </header>
+        {% endif %}
+    {% endif %}
+    {% endif %}
+
+    <main class="page-shell {% if auth_page %}auth-main{% endif %} {% if current_user %}app-main{% endif %}">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        (function () {
+            const overlay = document.getElementById("loading-overlay");
+            if (!overlay) return;
+
+            function hideOverlay() {
+                overlay.classList.add("hidden");
+            }
+
+            window.addEventListener("load", function () {
+                setTimeout(hideOverlay, 250);
+            });
+
+            const flashMessages = document.querySelectorAll(".flash-message");
+            flashMessages.forEach(function (message, index) {
+                setTimeout(function () {
+                    message.classList.add("visible");
+                }, 80 * index);
+
+                setTimeout(function () {
+                    message.classList.remove("visible");
+                    message.classList.add("leaving");
+                    setTimeout(function () {
+                        message.remove();
+                    }, 350);
+                }, 2000 + (80 * index));
+            });
+
+            document.querySelectorAll("form[data-loading='true']").forEach(function (form) {
+                form.addEventListener("submit", function (event) {
+                    if (form.dataset.submitted === "true") return;
+                    event.preventDefault();
+                    form.dataset.submitted = "true";
+                    overlay.classList.remove("hidden");
+                    setTimeout(function () {
+                        form.submit();
+                    }, 2000);
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

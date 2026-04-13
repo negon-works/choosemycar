@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Tools | Choose My Car{% endblock %}
+
+{% block content %}
+<section class="history-page-header">
+    <div>
+        <p class="eyebrow">Admin Panel</p>
+        <h1>Manage The Car Database</h1>
+        <p>Upload CSV data or open the form to add a car manually.</p>
+    </div>
+    <div class="form-actions">
+        <a class="button-link" href="{{ url_for('add_car') }}">Add Car Manually</a>
+        <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Go to Dashboard</a>
+    </div>
+</section>
+
+<section class="panel">
+    <form method="post" action="{{ url_for('upload_cars') }}" enctype="multipart/form-data" class="stack-form">
+        <label for="csv_file">Upload CSV File</label>
+        <input type="file" name="csv_file" accept=".csv" required>
+        <button type="submit">Import CSV Data</button>
+    </form>
+
+    <div class="mini-card admin-note-card">
+        <strong>Expected CSV columns</strong>
+        <p>car name, price, engine_capacity, cylinder, horse_power, top_speed, seats, brand, country, mileage, service_cost, life_span, mileage c, service_cost c, life_span c, price c</p>
+    </div>
+</section>
+{% endblock %}
